@@ -1,0 +1,24 @@
+.task-column {
+    background-color: #e79dbb;
+    border-radius: 12px;
+    padding: 16px;
+    min-height: 300px;
+  }
+  
+  .task-column h2 {
+    margin-top: 0;
+    margin-bottom: 16px;
+  }
+  
+  .task-column ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+
+  .task-column.drop-target {
+    /* border:solid 2px  #ff6bbc; */
+    background-color: #f1a8c4;
+    transition: background-color 0.2s ease;
+  }
