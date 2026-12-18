@@ -3,58 +3,74 @@ import type { TaskStatus } from '../../types/TaskStatus'
 import TaskColumn from './TaskColumn'
 import './TaskBoard.css'
 import { DragDropProvider } from '@dnd-kit/react'
+import { move } from '@dnd-kit/helpers'
 import { isSortable } from '@dnd-kit/react/sortable'
+
 
 type TaskBoardProps = {
   tasks: Task[]
+  setTasks: React.Dispatch<React.SetStateAction<Task[]>>
   onChangeStatus: (taskId: number, status: TaskStatus) => void
-  onReorderTasks: (status: TaskStatus, fromIndex: number, toIndex:number) => void
 }
+type TaskGroups = Record<TaskStatus, Task[]>
+const groupTasks = (tasks: Task[]): TaskGroups => ({
+    ToDo: tasks
+    .filter(task => task.status === 'ToDo')
+    .sort((a,b) => a.sortOrder - b.sortOrder),
 
-function TaskBoard({tasks, onChangeStatus, onReorderTasks}: TaskBoardProps){
-    const todoTasks = tasks.filter(task => task.status === 'ToDo')
-    const inProgressTask = tasks.filter(task => task.status === 'InProgress')
-    const completedTask = tasks.filter(task => task.status === 'Completed')
+    InProgress: tasks
+    .filter(task => task.status === 'InProgress')
+    .sort((a,b) => a.sortOrder - b.sortOrder),
+
+    Completed: tasks
+    .filter(task => task.status === 'Completed')
+    .sort((a,b) => a.sortOrder - b.sortOrder)
+  })
+
+function TaskBoard({tasks, setTasks, onChangeStatus}: TaskBoardProps){
+    const groupedTasks = groupTasks(tasks)
     return(
         <DragDropProvider
+            onDragOver = {(event) => {
+                const {source, target} = event.operation
 
-        onDragEnd={(event) => {
-            if (event.canceled) return
-          
-            const { source } = event.operation
-          
-            if (isSortable(source)) {
-              console.log('Initial index:', source.initialIndex)
-              console.log('Current index:', source.index)
-              console.log('Initial group:', source.initialGroup)
-              console.log('Current group:', source.group)
-            }
-            
-            
-          }}>
+                if(!source || !target || !isSortable(source)) return
 
-  
+                setTasks(previousTasks => {
+                    const grouped = groupTasks(previousTasks)
+                    const updatedGroups = move(grouped, event)
+
+                    // console.log('Updated order:', updatedGroups)
+
+                    return (Object.entries(updatedGroups) as [TaskStatus, Task[]][])
+                        .flatMap(([status, columnTasks]) =>
+                        columnTasks.map((task, index) => ({
+                            ...task,
+                            status,
+                            sortOrder: index
+                        })))
+                })
+            }}
+          >
+
         <div className="task-board">
         <TaskColumn
             title='To Do'
-            tasks={todoTasks}
+            tasks= {groupedTasks.ToDo}
             status='ToDo' 
             onChangeStatus={onChangeStatus}
-            onReorderTasks ={onReorderTasks}
         />
         <TaskColumn
             title='In Progress'
-            tasks={inProgressTask}
+            tasks={groupedTasks.InProgress}
             status='InProgress' 
             onChangeStatus={onChangeStatus}
-            onReorderTasks ={onReorderTasks}
         />
         <TaskColumn
             title='Completed'
-            tasks={completedTask}
+            tasks={groupedTasks.Completed}
             status='Completed' 
             onChangeStatus={onChangeStatus}
-            onReorderTasks ={onReorderTasks}
         />
 
         </div>

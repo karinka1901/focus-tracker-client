@@ -7,4 +7,5 @@ export type Task = {
     status: TaskStatus
     createdAt: string
     updatedAt: string | null
+    sortOrder: number
 }

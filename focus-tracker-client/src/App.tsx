@@ -6,6 +6,9 @@ import WelcomeTest from './components/WelcomeTest'
 import type { Task } from './types/Task'
 import TaskBoard from './components/board/TaskBoard'
 import type { TaskStatus } from './types/TaskStatus'
+import Login from './components/Login'
+import { useAuth } from './context/AuthContext'
+import { getTasks } from './services/taskService'
 
 
 function App() {
@@ -16,7 +19,8 @@ function App() {
         description: 'Learn components and props',
         status: 'InProgress',
         createdAt: '2026-12-16T09:00:00Z',
-        updatedAt: null
+        updatedAt: null,
+        sortOrder: 0
     },
     {
         id: 2,
@@ -24,7 +28,8 @@ function App() {
         description: 'Complete the focus session functionality',
         status: 'Completed',
         createdAt: '2026-12-15T10:00:00Z',
-        updatedAt: '2026-12-16T08:00:00Z'
+        updatedAt: '2026-12-16T08:00:00Z',
+        sortOrder: 0
     },
     {
         id: 3,
@@ -32,8 +37,18 @@ function App() {
         description: 'Create the task list component',
         status: 'ToDo',
         createdAt: '2026-12-16T11:00:00Z',
-        updatedAt: null
-    }
+        updatedAt: null,
+        sortOrder: 0
+    },
+    {
+      id: 4,
+      title: 'Build frontend',
+      description: 'Create the task list component',
+      status: 'ToDo',
+      createdAt: '2026-12-16T11:00:00Z',
+      updatedAt: null,
+      sortOrder: 0
+  }
   ])
 
   //function that changes tasks status
@@ -44,39 +59,29 @@ function App() {
             ? { ...task, status: taskStatus }
             : task     
   ))}
-
-  const reorderTasks =(
-    status: TaskStatus,
-    fromIndex: number,
-    toIndex: number
-  ) =>{
-    setTasks(previousTasks => {
-      const columnTasks = previousTasks.filter(
-        task => task.status === status
-      )
-      const [movedTask] = columnTasks.splice(fromIndex, 1)
-      columnTasks.splice(toIndex, 0, movedTask)
-
-      let index = 0
-
-      return previousTasks.map(task => 
-        task.status === status
-          ? columnTasks[index++]
-          :task
-      )
-    })
-  }
+ const {token, logout } = useAuth()
+ 
 
   return (
+
       <div>
         <h1>Focus Tracker</h1>
         <p>Welcome to the Focus Tracker!</p>
+
         <WelcomeTest name = "Karinka" />
-        <TaskBoard
+
+        {token && (
+          <button type="button" onClick={logout}>Log Out</button>
+           )}
+
+        {token 
+        ? (<TaskBoard
             tasks={tasks}
-            onChangeStatus={changeTaskStatus}
-            onReorderTasks={reorderTasks}
-        />
+            setTasks={setTasks}
+            onChangeStatus={changeTaskStatus}/>
+          ) 
+        : (<Login />)
+        }
      
       </div>
   )
