@@ -1,6 +1,10 @@
 import API_BASE_URL from './api'
 import type { Task } from '../types/Task'
+import type { CreateTaskData } from '../types/CreateTaskData'
+import type { TaskStatus } from '../types/TaskStatus'
+import type { TaskOrder } from '../types/TaskOrder'
 
+//GET TASKS
 export const getTasks = async (token: string): Promise<Task[]> => {
   const response = await fetch(`${API_BASE_URL}/api/TaskItems/tasks`, {
     method: 'GET',
@@ -15,3 +19,65 @@ export const getTasks = async (token: string): Promise<Task[]> => {
 
   return response.json()
 }
+
+//CREATE TASK
+export const createTaskAsync = async (taskData: CreateTaskData, token: string): Promise<Task> => {
+  const response = await fetch(`${API_BASE_URL}/api/TaskItems`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(taskData),
+  })
+
+  if(!response.ok)
+    throw new Error('Failed to create a new task')
+
+  return response.json()
+}
+
+//DELETE
+export const deleteTaskAsync = async (taskId: number, token: string): Promise<void> =>{
+  const response = await fetch(`${API_BASE_URL}/api/TaskItems/${taskId}`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+})
+
+if(!response.ok){
+  throw new Error('Failed to delete the task')
+}
+}
+
+//PATCH STATUS
+export const updateTaskStatusAsync = async (taskId:number, taskStatus: TaskStatus, token: string): Promise<void> =>{
+  const response = await fetch(`${API_BASE_URL}/api/TaskItems/${taskId}/status`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ status: taskStatus })
+  })
+  if(!response.ok){
+    throw new Error('Failed to update tasks statu')
+  }
+}
+
+//PATCH TASK ORDER
+export const updateTaskOrderAsync = async (taskId: number, taskOrder: number, token: string ): Promise<void> => {
+  const response = await fetch(`${API_BASE_URL}/api/TaskItems/${taskId}/sortOrder`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({sortOrder: taskOrder}),
+  })
+if (!response.ok) {
+  throw new Error('Failed to update task order')
+}
+}
+

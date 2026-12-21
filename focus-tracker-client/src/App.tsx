@@ -8,59 +8,89 @@ import TaskBoard from './components/board/TaskBoard'
 import type { TaskStatus } from './types/TaskStatus'
 import Login from './components/Login'
 import { useAuth } from './context/AuthContext'
-import { getTasks } from './services/taskService'
+import { deleteTaskAsync, getTasks, updateTaskOrderAsync, updateTaskStatusAsync } from './services/taskService'
+import { useEffect } from 'react'
+import AddTask from './components/tasks/AddTask'
+import type { TaskOrder } from './types/TaskOrder'
+import TaskCard from './components/tasks/TaskCard'
+
 
 
 function App() {
-  const [tasks, setTasks] = useState<Task[]>([
-    {
-        id: 1,
-        title: 'Study React',
-        description: 'Learn components and props',
-        status: 'InProgress',
-        createdAt: '2026-12-16T09:00:00Z',
-        updatedAt: null,
-        sortOrder: 0
-    },
-    {
-        id: 2,
-        title: 'Finish backend',
-        description: 'Complete the focus session functionality',
-        status: 'Completed',
-        createdAt: '2026-12-15T10:00:00Z',
-        updatedAt: '2026-12-16T08:00:00Z',
-        sortOrder: 0
-    },
-    {
-        id: 3,
-        title: 'Build frontend',
-        description: 'Create the task list component',
-        status: 'ToDo',
-        createdAt: '2026-12-16T11:00:00Z',
-        updatedAt: null,
-        sortOrder: 0
-    },
-    {
-      id: 4,
-      title: 'Build frontend',
-      description: 'Create the task list component',
-      status: 'ToDo',
-      createdAt: '2026-12-16T11:00:00Z',
-      updatedAt: null,
-      sortOrder: 0
-  }
-  ])
+  const [tasks, setTasks] = useState<Task[]>([])
+  const [isLoading, setIsLoading] = useState(false)
 
   //function that changes tasks status
-  const changeTaskStatus = (taskId: number, taskStatus: TaskStatus) =>{
-    setTasks(previousTasks => 
-        previousTasks.map(task =>
-            task.id === taskId
-            ? { ...task, status: taskStatus }
-            : task     
-  ))}
- const {token, logout } = useAuth()
- 
+  const handleChangeStatus = async (taskId: number, taskStatus: TaskStatus) => {
+    if(!token) return
+
+    try {
+      await updateTaskStatusAsync(taskId, taskStatus, token)
+      setTasks(await getTasks(token))
+
+      console.log(taskId, taskStatus)
+
+    }catch(error){
+      console.error("Failed to update task status", error)
+    }
+  }
+
+  //retrieve auth
+  const {token, logout } = useAuth()
+
+  ////retrievs tasks from backend
+ //clears tasks when logged out
+  useEffect(() => {
+    if(!token) {
+      setTasks([])
+      return
+    }
+    //retrievs tasks from backend
+    const fetchTasks = async () => {
+      setIsLoading(true)
+      try {
+        const fetchedTasks = await getTasks(token)
+        setTasks(fetchedTasks)
+      } catch (error){
+        console.error("Failed to fetch tasks:", error)
+      } finally{
+        setIsLoading(false)
+      }
+    }
+    fetchTasks()
+  }, [token])
+
+  //task creation
+  const handleTaskCreated = (newTask: Task) => {
+    setTasks(previousTasks => [...previousTasks, newTask])
+  }
+
+  //delete
+  const handleDeleteTask = async (taskId: number) => {
+    if(!token) return
+
+    try {
+      await deleteTaskAsync(taskId, token)
+
+      setTasks(previousTasks => previousTasks.filter(task => task.id != taskId))
+    } catch(error){
+      console.error('Failed to delete task:', error)
+    }
+  }
+
+  //update persistent order
+  const handleUpdateTaskOrder = async (taskId: number, sortOrder: number) => {
+    if (!token) return
+
+    if(sortOrder <= 0) sortOrder = 1
+     try{
+    await updateTaskOrderAsync(taskId, sortOrder, token)
+    setTasks(await getTasks(token))
+     } catch(error){
+      console.error("Couldnt reorder the task", error)
+     }
+
+  }
 
   return (
 
@@ -74,17 +104,24 @@ function App() {
           <button type="button" onClick={logout}>Log Out</button>
            )}
 
-        {token 
-        ? (<TaskBoard
-            tasks={tasks}
-            setTasks={setTasks}
-            onChangeStatus={changeTaskStatus}/>
-          ) 
-        : (<Login />)
+        {token ? (
+          isLoading ? (
+            <p>Loading tasks</p>
+          ) : (
+            <>
+          <AddTask onTaskCreated={handleTaskCreated} />
+          <TaskBoard
+              tasks={tasks}
+              onChangeStatus={handleChangeStatus}
+              onDeleteTask={handleDeleteTask}
+              onReorderTask={handleUpdateTaskOrder}/>
+              </>
+          )
+         ) : (
+         <Login />)
         }
-     
+
       </div>
   )
 }
-
 export default App

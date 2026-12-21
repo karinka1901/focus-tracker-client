@@ -5,15 +5,16 @@ import './TaskColumn.css'
 import { useDroppable } from '@dnd-kit/react'
 import { CollisionPriority } from '@dnd-kit/abstract'
 
-
 type TaskColumnProps = {
     title: string
     tasks: Task[]
     status: TaskStatus
-    onChangeStatus: (taskId: number, status: TaskStatus) => void
+    onChangeStatus: (taskId: number, status: TaskStatus) => Promise<void>
+    onDeleteTask: (taskId: number) => void
+    onReorderTask: (taskId: number, sortOrder: number) => void
   }
 
-function TaskColumn({title, tasks, status, onChangeStatus} : TaskColumnProps) {
+function TaskColumn({title, tasks, status, onChangeStatus, onDeleteTask, onReorderTask} : TaskColumnProps) {
     const { ref, isDropTarget } = useDroppable({
         id: status,
         type: 'column',
@@ -30,9 +31,11 @@ function TaskColumn({title, tasks, status, onChangeStatus} : TaskColumnProps) {
                 <TaskCard
                     key={task.id}
                     task={task}
-                    index={index}
+                    index={index + 1}
                     column={status}
                     onChangeStatus={onChangeStatus}
+                    onDeleteTask = {onDeleteTask}
+                    onReorderTask = {onReorderTask}
                  />
                 ))}
             </ul>
