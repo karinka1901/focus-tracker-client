@@ -2,7 +2,7 @@ import API_BASE_URL from './api'
 import type { Task } from '../types/Task'
 import type { CreateTaskData } from '../types/CreateTaskData'
 import type { TaskStatus } from '../types/TaskStatus'
-import type { TaskOrder } from '../types/TaskOrder'
+import type { UpdateTaskData } from '../types/UpdateTaskData'
 
 //GET TASKS
 export const getTasks = async (token: string): Promise<Task[]> => {
@@ -80,4 +80,27 @@ if (!response.ok) {
   throw new Error('Failed to update task order')
 }
 }
+
+//PUT EDIT TASK
+export const updateTaskAsync = async (taskId: number, updatedTask: UpdateTaskData, token:string): Promise<void> =>{
+  const response = await fetch(`${API_BASE_URL}/api/TaskItems/${taskId}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(updatedTask),
+  })
+if (!response.ok) {
+  throw new Error('Failed to edit task')
+}
+
+}
+
+//[HttpPut("{taskId:int}")]
+// public async Task<ActionResult> PutTask([FromRoute] int taskId, [FromBody] UpdateTaskDto dto)
+// {
+//     var result = await taskItemService.UpdateTaskAsync(taskId, dto);
+//     return ToActionResult(result);
+//}
 

@@ -8,12 +8,10 @@ import TaskBoard from './components/board/TaskBoard'
 import type { TaskStatus } from './types/TaskStatus'
 import Login from './components/Login'
 import { useAuth } from './context/AuthContext'
-import { deleteTaskAsync, getTasks, updateTaskOrderAsync, updateTaskStatusAsync } from './services/taskService'
+import { deleteTaskAsync, getTasks, updateTaskAsync, updateTaskOrderAsync, updateTaskStatusAsync } from './services/taskService'
 import { useEffect } from 'react'
 import AddTask from './components/tasks/AddTask'
-import type { TaskOrder } from './types/TaskOrder'
-import TaskCard from './components/tasks/TaskCard'
-
+import type { UpdateTaskData } from './types/UpdateTaskData'
 
 
 function App() {
@@ -82,14 +80,53 @@ function App() {
   const handleUpdateTaskOrder = async (taskId: number, sortOrder: number) => {
     if (!token) return
 
-    if(sortOrder <= 0) sortOrder = 1
+    if(sortOrder <= 0) sortOrder = 0
      try{
     await updateTaskOrderAsync(taskId, sortOrder, token)
+    console.log("button pressed", taskId, sortOrder)
     setTasks(await getTasks(token))
      } catch(error){
       console.error("Couldnt reorder the task", error)
      }
 
+  }
+//update task drop status and order
+  const handleTaskDrop = async (taskId: number, newStatus: TaskStatus, newSortOrder: number) => {
+    if (!token) return
+
+    const task = tasks.find(task => task.id === taskId)
+    if (!task) return
+
+    try {
+        // Update status only if the column changed
+        if (task.status !== newStatus) {
+            await updateTaskStatusAsync(taskId, newStatus, token)
+        }
+
+        // Update the task's final position
+        await updateTaskOrderAsync(taskId, newSortOrder, token)
+
+        // Refresh once after both operations
+        setTasks(await getTasks(token))
+
+    } catch (error) {
+        console.error('Failed to persist task movement:', error)
+        throw error
+    }
+}
+
+  const handleTaskEdit = async (updatedTask: UpdateTaskData) => {
+    if (!token) return
+
+    try {
+        await updateTaskAsync(updatedTask.id, updatedTask, token)
+
+        setTasks(await getTasks(token))
+    } catch (error) {
+      console.error('Failed to update task:', error)
+      throw error
+  }
+        
   }
 
   return (
@@ -109,12 +146,17 @@ function App() {
             <p>Loading tasks</p>
           ) : (
             <>
-          <AddTask onTaskCreated={handleTaskCreated} />
+          <AddTask 
+            tasks={tasks}
+            onTaskCreated={handleTaskCreated} />
           <TaskBoard
               tasks={tasks}
               onChangeStatus={handleChangeStatus}
               onDeleteTask={handleDeleteTask}
-              onReorderTask={handleUpdateTaskOrder}/>
+              onReorderTask={handleUpdateTaskOrder}
+              onTaskDropped={handleTaskDrop}
+              onUpdateTask={handleTaskEdit}
+/>
               </>
           )
          ) : (

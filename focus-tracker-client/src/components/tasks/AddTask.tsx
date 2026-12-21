@@ -5,14 +5,23 @@ import type { CreateTaskData } from "../../types/CreateTaskData"
 import type { Task } from "../../types/Task"
 
 type AddTaskProps = {
+    tasks: Task[]
     onTaskCreated: (task: Task) => void
   }
   
-function AddTask({onTaskCreated} : AddTaskProps){
+function AddTask({tasks, onTaskCreated} : AddTaskProps){
     const [title, setTitle] = useState('')
     const [description, setDescription] = useState('')
 
     const {token} = useAuth()
+
+    const sortOrder =
+        Math.max(
+        0,
+        ...tasks
+            .filter(task => task.status === 'ToDo')
+            .map(task => task.sortOrder)
+        ) + 1
 
     const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
         event.preventDefault() //prevents reloading
@@ -23,7 +32,9 @@ function AddTask({onTaskCreated} : AddTaskProps){
             const taskData: CreateTaskData = {
                 title,
                 description: description.trim() === '' ? null : description,
-                status: 'ToDo'
+                status: 'ToDo',
+                sortOrder: sortOrder
+
               }
               
               const newTask = await createTaskAsync(taskData, token)
