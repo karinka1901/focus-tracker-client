@@ -1,0 +1,54 @@
+.focus-section {
+  flex-shrink: 0;
+}
+
+.focus-section h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 500;
+  color: #f3ebdd;
+}
+
+.focus-panel {
+  background-color: var(--cream);
+  color: var(--text-dark);
+  border-radius: 12px;
+  min-height: 145px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.focus-panel h3 {
+  font-size: 34px;
+  margin: 0;
+}
+
+.focus-panel p {
+  margin: 5px 0 12px;
+}
+
+.focus-panel button {
+  background-color: var(--button);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 22px;
+  cursor: pointer;
+}
+
+.focus-panel .add-bp-trigger {
+  background: transparent;
+  color: var(--text-dark);
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.focus-panel .add-bp-trigger:hover {
+  text-decoration: underline;
+  background: transparent;
+}

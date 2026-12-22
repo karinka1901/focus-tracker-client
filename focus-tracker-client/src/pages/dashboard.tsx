@@ -1,0 +1,172 @@
+import { useEffect, useState } from "react";
+import type { Task, TaskStatus, UpdateTaskData } from "../types/Task";
+import TaskBoard from "../components/board/TaskBoard";
+import AddTask from "../components/tasks/AddTask";
+import FocusSession from "../components/focus/FocusSession";
+
+import {
+  deleteTaskAsync,
+  getTasks,
+  updateTaskAsync,
+  updateTaskOrderAsync,
+  updateTaskStatusAsync,
+} from "../services/taskService";
+
+import { useAuth } from "../context/AuthContext";
+
+function Dashboard() {
+  const { token, logout } = useAuth();
+
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Fetch tasks from backend
+  useEffect(() => {
+    if (!token) {
+      setTasks([]);
+      return;
+    }
+
+    const fetchTasks = async () => {
+      setIsLoading(true);
+
+      try {
+        const fetchedTasks = await getTasks(token);
+        setTasks(fetchedTasks);
+      } catch (error) {
+        console.error("Failed to fetch tasks:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchTasks();
+  }, [token]);
+
+  // Change task status
+  const handleChangeStatus = async (taskId: number, taskStatus: TaskStatus) => {
+    if (!token) return;
+
+    try {
+      await updateTaskStatusAsync(taskId, taskStatus, token);
+      setTasks(await getTasks(token));
+    } catch (error) {
+      console.error("Failed to update task status:", error);
+    }
+  };
+
+  // Task creation
+  const handleTaskCreated = (newTask: Task) => {
+    setTasks((previousTasks) => [...previousTasks, newTask]);
+  };
+
+  // Delete task
+  const handleDeleteTask = async (taskId: number) => {
+    if (!token) return;
+
+    try {
+      await deleteTaskAsync(taskId, token);
+
+      setTasks((previousTasks) =>
+        previousTasks.filter((task) => task.id !== taskId),
+      );
+    } catch (error) {
+      console.error("Failed to delete task:", error);
+    }
+  };
+
+  // Update task order
+  const handleUpdateTaskOrder = async (taskId: number, sortOrder: number) => {
+    if (!token) return;
+
+    if (sortOrder <= 0) sortOrder = 0;
+
+    try {
+      await updateTaskOrderAsync(taskId, sortOrder, token);
+      setTasks(await getTasks(token));
+    } catch (error) {
+      console.error("Couldn't reorder the task:", error);
+    }
+  };
+
+  // Handle drag and drop
+  const handleTaskDrop = async (
+    taskId: number,
+    newStatus: TaskStatus,
+    newSortOrder: number,
+  ) => {
+    if (!token) return;
+
+    const task = tasks.find((task) => task.id === taskId);
+    if (!task) return;
+
+    try {
+      if (task.status !== newStatus) {
+        await updateTaskStatusAsync(taskId, newStatus, token);
+      }
+
+      await updateTaskOrderAsync(taskId, newSortOrder, token);
+
+      setTasks(await getTasks(token));
+    } catch (error) {
+      console.error("Failed to persist task movement:", error);
+      throw error;
+    }
+  };
+
+  // Edit task
+  const handleTaskEdit = async (updatedTask: UpdateTaskData) => {
+    if (!token) return;
+
+    try {
+      await updateTaskAsync(updatedTask.id, updatedTask, token);
+      setTasks(await getTasks(token));
+    } catch (error) {
+      console.error("Failed to update task:", error);
+      throw error;
+    }
+  };
+
+  return (
+    <div className="app-container">
+      <button className="logout-button" type="button" onClick={logout}>
+        Log Out
+      </button>
+
+      {isLoading ? (
+        <p>Loading tasks...</p>
+      ) : (
+        <main className="dashboard">
+          <section className="dashboard-left">
+            <h1 className="app-title">Focus Burrow</h1>
+
+            <div className="virtual-room">Virtual room</div>
+          </section>
+
+          <section className="dashboard-right">
+            <FocusSession />
+
+            <div className="tasks-section">
+              <div className="tasks-header">
+                <h2>My Tasks</h2>
+
+                <AddTask tasks={tasks} onTaskCreated={handleTaskCreated} />
+              </div>
+
+              <TaskBoard
+                tasks={tasks}
+                onChangeStatus={handleChangeStatus}
+                onDeleteTask={handleDeleteTask}
+                onReorderTask={handleUpdateTaskOrder}
+                onTaskDropped={handleTaskDrop}
+                onUpdateTask={handleTaskEdit}
+              />
+            </div>
+          </section>
+        </main>
+      )}
+    </div>
+  );
+}
+
+export default Dashboard;

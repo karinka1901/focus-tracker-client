@@ -1,73 +1,123 @@
-import { useState } from "react"
-import { useAuth } from "../../context/AuthContext"
-import { createTaskAsync } from "../../services/taskService"
-import type { CreateTaskData } from "../../types/CreateTaskData"
-import type { Task } from "../../types/Task"
+import { useState } from "react";
+import { useAuth } from "../../context/AuthContext";
+import { createTaskAsync } from "../../services/taskService";
+import type { CreateTaskData, Task } from "../../types/Task";
+import "./AddTask.css";
 
 type AddTaskProps = {
-    tasks: Task[]
-    onTaskCreated: (task: Task) => void
-  }
-  
-function AddTask({tasks, onTaskCreated} : AddTaskProps){
-    const [title, setTitle] = useState('')
-    const [description, setDescription] = useState('')
+  tasks: Task[];
+  onTaskCreated: (task: Task) => void;
+};
 
-    const {token} = useAuth()
+function AddTask({ tasks, onTaskCreated }: AddTaskProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
-    const sortOrder =
-        Math.max(
-        0,
-        ...tasks
-            .filter(task => task.status === 'ToDo')
-            .map(task => task.sortOrder)
-        ) + 1
+  const { token } = useAuth();
 
-    const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
-        event.preventDefault() //prevents reloading
-      
-        if (!token) return
+  const sortOrder =
+    Math.max(
+      0,
+      ...tasks
+        .filter((task) => task.status === "ToDo")
+        .map((task) => task.sortOrder),
+    ) + 1;
 
-        try {
-            const taskData: CreateTaskData = {
-                title,
-                description: description.trim() === '' ? null : description,
-                status: 'ToDo',
-                sortOrder: sortOrder
+  const handleClose = () => {
+    setIsOpen(false);
+    setTitle("");
+    setDescription("");
+  };
 
-              }
-              
-              const newTask = await createTaskAsync(taskData, token)
-              onTaskCreated(newTask)
-              
-        } catch (error){
-            console.error('Couldnt create task')
-        }
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
+    if (!token || isSaving) return;
+
+    setIsSaving(true);
+
+    try {
+      const taskData: CreateTaskData = {
+        title: title.trim(),
+        description: description.trim() || null,
+        status: "ToDo",
+        sortOrder,
+      };
+
+      const newTask = await createTaskAsync(taskData, token);
+
+      onTaskCreated(newTask);
+      handleClose();
+    } catch (error) {
+      console.error("Could not create task:", error);
+    } finally {
+      setIsSaving(false);
     }
+  };
 
-    return (
-        <div>
+  return (
+    <>
+      <button
+        type="button"
+        className="add-task-trigger"
+        onClick={() => setIsOpen(true)}
+      >
+        + Add Task
+      </button>
+
+      {isOpen && (
+        <div className="modal-overlay" onClick={handleClose}>
+          <div
+            className="task-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="modal-header">
+              <h2>Create a task</h2>
+
+              <button type="button" onClick={handleClose}>
+                ×
+              </button>
+            </div>
+
             <form onSubmit={handleSubmit}>
-                <label htmlFor="title">Ttitle</label>
-                <input 
-                id = "title"
-                type = "text"
-                value = {title}
-                onChange={(event) => setTitle(event.target.value)} 
-                required/>
-                
-                <label htmlFor="description">Description</label>
-                <input 
-                id = "description"
-                type = "text"
-                value = {description}
-                onChange={(event) => setDescription(event.target.value)}/>
+              <label htmlFor="title">Task title</label>
 
-                <button type="submit">Add Task</button>
+              <input
+                id="title"
+                type="text"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                placeholder="What needs to be done?"
+                required
+                maxLength={100}
+              />
+
+              <label htmlFor="description">Description</label>
+
+              <textarea
+                id="description"
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                placeholder="Add some details..."
+              />
+
+              <div className="modal-actions">
+                <button type="button" onClick={handleClose}>
+                  Cancel
+                </button>
+
+                <button type="submit" disabled={isSaving}>
+                  {isSaving ? "Saving..." : "Save task"}
+                </button>
+              </div>
             </form>
+          </div>
         </div>
-    )
+      )}
+    </>
+  );
 }
 
-export default AddTask
+export default AddTask;

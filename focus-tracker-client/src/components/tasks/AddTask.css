@@ -1,0 +1,92 @@
+
+.add-task-trigger {
+    background: transparent;
+    color: var(--cream);
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 8px;
+}
+
+.add-task-trigger:hover {
+    text-decoration: underline;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.task-modal {
+    width: 100%;
+    max-width: 450px;
+    background: var(--cream);
+    color: var(--text-dark);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.modal-header h2 {
+    margin: 0;
+}
+
+.modal-header button {
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.task-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.task-modal input,
+.task-modal textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #c9b9a7;
+    border-radius: 8px;
+    background: white;
+    font: inherit;
+}
+
+.task-modal textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.modal-actions button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.modal-actions button[type="submit"] {
+    background: var(--button);
+    color: white;
+}
