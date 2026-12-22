@@ -28,7 +28,7 @@ export const getFocusSessionAsync = async (
 //GET ACTIVE SESSION
 export const getActiveFocusSessionAsync = async (
   token: string,
-): Promise<FocusSessionData> => {
+): Promise<FocusSessionData | null> => {
   const response = await fetch(
     `${API_BASE_URL}/api/focussession/active-session`,
     {
@@ -38,6 +38,7 @@ export const getActiveFocusSessionAsync = async (
       },
     },
   );
+  if (response.status === 204) return null;
   if (!response.ok) {
     throw new Error("Failed to fetch active session");
   }

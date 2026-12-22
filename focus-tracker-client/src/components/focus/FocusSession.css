@@ -23,7 +23,7 @@
 
 .focus-panel h3 {
   font-size: 34px;
-  margin: 0;
+  margin: 0 0 16px;
 }
 
 .focus-panel p {
@@ -39,6 +39,20 @@
   cursor: pointer;
 }
 
+.focus-panel .abandon-session-btn {
+  background-color: #b85c50;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.abandon-session-btn:hover {
+  background-color: #98463d;
+}
+
 .focus-panel .add-bp-trigger {
   background: transparent;
   color: var(--text-dark);
@@ -51,4 +65,49 @@
 .focus-panel .add-bp-trigger:hover {
   text-decoration: underline;
   background: transparent;
+}
+.duration-input {
+  width: 120px;
+  height: 52px;
+  padding: 10px;
+  margin: 8px 0 12px;
+
+  background: #fffaf2;
+  color: var(--text-dark);
+
+  border: 2px solid #d8c9b6;
+  border-radius: 14px;
+
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 600;
+  text-align: center;
+
+  outline: none;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.duration-input:focus {
+  border-color: var(--button);
+  box-shadow: 0 0 0 4px rgba(132, 148, 119, 0.15);
+}
+
+/* Remove default number input arrows */
+.duration-input::-webkit-inner-spin-button,
+.duration-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.duration-input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.focus-panel label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #806b5b;
+  letter-spacing: 0.3px;
+  margin-bottom: 2px;
 }
