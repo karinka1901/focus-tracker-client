@@ -13,9 +13,9 @@ import "./FocusSession.css";
 import { useEffect, useState } from "react";
 import { getTabId } from "../../utils/tabSession";
 
-// type FocusSessionProps = {
-//   focusSession: FocusSessionData;
-// };
+interface FocusSessionProps {
+  onSessionCompleted: () => Promise<void>;
+}
 
 const formatTime = (seconds: number) => {
   const hours = Math.floor(seconds / 3600);
@@ -30,7 +30,7 @@ const formatTime = (seconds: number) => {
   else return `${formattedMinutes}:${formattedSeconds}`;
 };
 
-function FocusSession() {
+function FocusSession({ onSessionCompleted }: FocusSessionProps) {
   const { token } = useAuth();
   const [selectedDuration, setSelectedDuration] = useState(1);
   const [remainingSeconds, setRemainingSeconds] = useState(
@@ -38,6 +38,7 @@ function FocusSession() {
   );
   const [isRunning, setIsRunning] = useState(false);
   const [activeSession, setSession] = useState<FocusSessionData | null>(null);
+  const [isEditingDuration, setIsEditingDuration] = useState(false);
 
   //set up a timer
   useEffect(() => {
@@ -66,6 +67,7 @@ function FocusSession() {
       try {
         const completedSession = await completeFocusSessionAsync(token);
         setSession(completedSession);
+        await onSessionCompleted();
       } catch (error) {
         console.error("Couldn't complete session", error);
       }
@@ -144,47 +146,97 @@ function FocusSession() {
     }
   };
 
-  // console.log("Current tab ID:", getTabId());
+  const progressPercent = activeSession
+    ? Math.min(
+        100,
+        Math.max(
+          0,
+          ((activeSession.plannedDurationMinutes * 60 - remainingSeconds) /
+            (activeSession.plannedDurationMinutes * 60)) *
+            100,
+        ),
+      )
+    : 0;
+
   return (
     <section className="focus-section">
-      <h2>Focus Session</h2>
-
       <div className="focus-panel">
-        {!isRunning ? (
-          <>
-            <label htmlFor="focus-duration">Set your focus time:</label>
-            <input
-              className="duration-input"
-              disabled={isRunning}
-              type="number"
-              min="1"
-              max="180"
-              value={selectedDuration}
-              onChange={(event) => {
-                const duration = Number(event.target.value);
-                if (duration > 180 || duration < 1) return;
+        {/* Timer / Duration selection */}
+        {isRunning ? (
+          <div className="focus-timer">{formatTime(remainingSeconds)}</div>
+        ) : isEditingDuration ? (
+          <input
+            className="duration-input"
+            type="number"
+            min="1"
+            max="180"
+            autoFocus
+            value={selectedDuration}
+            onChange={(event) => {
+              const duration = Number(event.target.value);
+              if (duration >= 1 && duration <= 180) {
                 setSelectedDuration(duration);
-              }}
-            ></input>
+              }
+            }}
+            onBlur={() => setIsEditingDuration(false)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                setIsEditingDuration(false);
+              }
+            }}
+          />
+        ) : (
+          <div
+            className="focus-timer duration-display-btn"
+            onClick={() => setIsEditingDuration(true)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                setIsEditingDuration(true);
+              }
+            }}
+          >
+            {formatTime(selectedDuration * 60)}
+          </div>
+        )}
+
+        {/* Crafting progress */}
+        {isRunning && (
+          <div className="crafting-info">
+            <span>Focusing...</span>
+
+            <div className="crafting-progress">
+              <div
+                className="crafting-progress-fill"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Blueprint selection */}
+        {!isRunning && (
+          <div className="focus-setup">
             <button type="button" className="add-bp-trigger">
               + Select a blueprint to craft
             </button>
-          </>
-        ) : (
-          <h3>{formatTime(remainingSeconds)}</h3>
+          </div>
         )}
 
+        {/* Session controls */}
         {isRunning ? (
           <button
             type="button"
             className="abandon-session-btn"
-            onClick={() => handleAbandonSession()}
+            onClick={handleAbandonSession}
           >
             Abandon Session
           </button>
         ) : (
           <button
             type="button"
+            className="start-session-btn"
             onClick={() => handleStartSession(selectedDuration)}
           >
             Start Session

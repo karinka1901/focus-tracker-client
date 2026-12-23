@@ -1,10 +1,8 @@
 import TaskCard from "../tasks/TaskCard";
-import type { TaskStatus } from "../../types/TaskStatus";
-import type { Task } from "../../types/Task";
+import type { Task, TaskStatus, UpdateTaskData } from "../../types/Task";
 import "./TaskColumn.css";
 import { useDroppable } from "@dnd-kit/react";
 import { CollisionPriority } from "@dnd-kit/abstract";
-import type { UpdateTaskData } from "../../types/UpdateTaskData";
 
 type TaskColumnProps = {
   title: string;

@@ -13,6 +13,8 @@ import {
 } from "../services/taskService";
 
 import { useAuth } from "../context/AuthContext";
+import type { UserProgressData } from "../types/UserProgressType";
+import { GetUserProgressAsync } from "../services/userProgressService";
 import UserProgress from "../components/progress/UserProgress";
 
 function Dashboard() {
@@ -128,33 +130,62 @@ function Dashboard() {
     }
   };
 
+  //fetch user progress
+  const [userProgress, setUserProgress] = useState<UserProgressData>({
+    focusMinutes: 0,
+    totalFocusMinutesEarned: 0,
+  });
+  const refreshUserProgress = async () => {
+    if (!token) return;
+
+    try {
+      const userData = await GetUserProgressAsync(token);
+      setUserProgress(userData);
+    } catch (error) {
+      console.error("Failed to load user progress", error);
+    }
+  };
+
+  useEffect(() => {
+    if (!token) return;
+
+    refreshUserProgress();
+  }, [token]);
+
   return (
     <div className="app-container">
-      <button className="logout-button" type="button" onClick={logout}>
-        Log Out
-      </button>
+      <main className="dashboard">
+        {/* Left side */}
+        <section className="dashboard-left">
+          <h1 className="app-title">Focus Burrow</h1>
 
-      {isLoading ? (
-        <p>Loading tasks...</p>
-      ) : (
-        <main className="dashboard">
-          <UserProgress focusMinutes={200} />
-          <section className="dashboard-left">
-            <h1 className="app-title">Focus Burrow</h1>
+          <div className="virtual-room">Virtual room</div>
+        </section>
 
-            <div className="virtual-room">Virtual room</div>
-          </section>
+        {/* Right side */}
+        <section className="dashboard-right">
+          <div className="dashboard-header">
+            <h2 className="welcome-title">Time to focus!</h2>
 
-          <section className="dashboard-right">
-            <FocusSession />
+            <div className="account-info">
+              <button className="logout-button" type="button" onClick={logout}>
+                Log Out
+              </button>
 
-            <div className="tasks-section">
-              <div className="tasks-header">
-                <h2>My Tasks</h2>
+              <UserProgress focusMinutes={userProgress?.focusMinutes} />
+            </div>
+          </div>
 
-                <AddTask tasks={tasks} onTaskCreated={handleTaskCreated} />
-              </div>
+          <FocusSession onSessionCompleted={refreshUserProgress} />
 
+          <div className="tasks-section">
+            <div className="tasks-header">
+              <AddTask tasks={tasks} onTaskCreated={handleTaskCreated} />
+            </div>
+
+            {isLoading ? (
+              <p>Loading tasks...</p>
+            ) : (
               <TaskBoard
                 tasks={tasks}
                 onChangeStatus={handleChangeStatus}
@@ -163,10 +194,10 @@ function Dashboard() {
                 onTaskDropped={handleTaskDrop}
                 onUpdateTask={handleTaskEdit}
               />
-            </div>
-          </section>
-        </main>
-      )}
+            )}
+          </div>
+        </section>
+      </main>
     </div>
   );
 }

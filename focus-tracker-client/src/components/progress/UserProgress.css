@@ -1,20 +1,17 @@
 .user-progress {
+  position: static;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 5px;
 
-  position: absolute;
-  top: 0;
-  right: 0;
-
   color: var(--cream);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .user-progress img {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   object-fit: contain;
 }
