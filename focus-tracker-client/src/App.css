@@ -43,6 +43,7 @@ body {
   height: 100%;
   max-width: 1900px;
   margin: 0 auto;
+  position: relative;
 }
 
 .dashboard-left {
@@ -115,6 +116,35 @@ body {
   position: absolute;
   top: 16px;
   right: 24px;
+  z-index: 10;
+
+  padding: 8px 16px;
+  border: 1px solid rgba(245, 235, 221, 0.5);
+  border-radius: 10px;
+
+  background-color: transparent;
+  color: var(--cream);
+
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.logout-button:hover {
+  background-color: var(--cream);
+  color: var(--text-dark);
+  border-color: var(--cream);
+}
+
+.logout-button:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
 }
 
 /* Responsive layout */

@@ -13,6 +13,7 @@ import {
 } from "../services/taskService";
 
 import { useAuth } from "../context/AuthContext";
+import UserProgress from "../components/progress/UserProgress";
 
 function Dashboard() {
   const { token, logout } = useAuth();
@@ -137,6 +138,7 @@ function Dashboard() {
         <p>Loading tasks...</p>
       ) : (
         <main className="dashboard">
+          <UserProgress focusMinutes={200} />
           <section className="dashboard-left">
             <h1 className="app-title">Focus Burrow</h1>
 
