@@ -28,9 +28,10 @@ export const getFocusSessionAsync = async (
 //GET ACTIVE SESSION
 export const getActiveFocusSessionAsync = async (
   token: string,
+  tabId: string,
 ): Promise<FocusSessionData | null> => {
   const response = await fetch(
-    `${API_BASE_URL}/api/focussession/active-session`,
+    `${API_BASE_URL}/api/focussession/active-session?tabId=${encodeURIComponent(tabId)}`,
     {
       method: "GET",
       headers: {

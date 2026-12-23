@@ -11,6 +11,7 @@ export type FocusSessionData = {
 export type CreateFocusSessionData = {
   plannedDurationMinutes: number;
   blueprintId: number | null;
+  tabId: string;
 };
 
 export type SessionStatus = "Active" | "Completed" | "Abandoned";

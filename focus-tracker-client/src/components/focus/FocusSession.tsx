@@ -1,4 +1,3 @@
-import { AArrowDown } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import {
   abandonFocusSessionAsync,
@@ -12,6 +11,7 @@ import type {
 } from "../../types/FocusSessionType";
 import "./FocusSession.css";
 import { useEffect, useState } from "react";
+import { getTabId } from "../../utils/tabSession";
 
 // type FocusSessionProps = {
 //   focusSession: FocusSessionData;
@@ -81,32 +81,22 @@ function FocusSession() {
 
   //refreshing the page and resoring the active session
   useEffect(() => {
-    console.log("Effect ran. Token:", token);
-
     const getExistingSession = async () => {
       if (!token) {
-        console.log("No token yet");
         return;
       }
-
       try {
-        const existingSession = await getActiveFocusSessionAsync(token);
-        console.log("Existing session:", existingSession);
-
-        if (!existingSession) return;
-        console.log("Raw:", existingSession.startedAt);
-        console.log(
-          "Parsed:",
-          new Date(existingSession.startedAt).toISOString(),
+        const existingSession = await getActiveFocusSessionAsync(
+          token,
+          getTabId(),
         );
-        console.log("Now:", new Date().toISOString());
+        console.log("Current tab ID:", getTabId());
+        if (!existingSession) return;
 
         const startedAt = new Date(existingSession.startedAt).getTime();
         const elapsedSeconds = Math.floor((Date.now() - startedAt) / 1000);
         const plannedSeconds = existingSession.plannedDurationMinutes * 60;
         const remaining = plannedSeconds - elapsedSeconds;
-
-        console.log("Remaining seconds:", remaining);
 
         setSession(existingSession);
 
@@ -119,7 +109,6 @@ function FocusSession() {
         console.error("Couldn't get an active session", error);
       }
     };
-
     getExistingSession();
   }, [token]);
 
@@ -130,6 +119,7 @@ function FocusSession() {
       const sessionData: CreateFocusSessionData = {
         plannedDurationMinutes: plannedDuration,
         blueprintId: null,
+        tabId: getTabId(),
       };
 
       const session = await createFocusSessionAsync(sessionData, token);
@@ -154,6 +144,7 @@ function FocusSession() {
     }
   };
 
+  // console.log("Current tab ID:", getTabId());
   return (
     <section className="focus-section">
       <h2>Focus Session</h2>
