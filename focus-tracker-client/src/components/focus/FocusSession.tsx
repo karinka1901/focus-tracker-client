@@ -12,9 +12,12 @@ import type {
 import "./FocusSession.css";
 import { useEffect, useState } from "react";
 import { getTabId } from "../../utils/tabSession";
+import { GetUserBlueprintAsync } from "../../services/blueprintService";
 
 interface FocusSessionProps {
   onSessionCompleted: () => Promise<void>;
+  selectedBlueprintId: number | null;
+  onOpenBlueprintLibrary: () => void;
 }
 
 const formatTime = (seconds: number) => {
@@ -30,7 +33,11 @@ const formatTime = (seconds: number) => {
   else return `${formattedMinutes}:${formattedSeconds}`;
 };
 
-function FocusSession({ onSessionCompleted }: FocusSessionProps) {
+function FocusSession({
+  onSessionCompleted,
+  selectedBlueprintId,
+  onOpenBlueprintLibrary,
+}: FocusSessionProps) {
   const { token } = useAuth();
   const [selectedDuration, setSelectedDuration] = useState(1);
   const [remainingSeconds, setRemainingSeconds] = useState(
@@ -39,6 +46,23 @@ function FocusSession({ onSessionCompleted }: FocusSessionProps) {
   const [isRunning, setIsRunning] = useState(false);
   const [activeSession, setSession] = useState<FocusSessionData | null>(null);
   const [isEditingDuration, setIsEditingDuration] = useState(false);
+
+  const [selectedBpName, setSelectedBpname] = useState("");
+
+  //fetch user blueprint nad set its name
+  useEffect(() => {
+    if (!token || selectedBlueprintId == null) return;
+
+    const fetchUserBp = async () => {
+      try {
+        const userBp = await GetUserBlueprintAsync(token, selectedBlueprintId);
+        setSelectedBpname(userBp.name);
+      } catch (error) {
+        (console.error("couldnt fetch user bp"), error);
+      }
+    };
+    fetchUserBp();
+  }, [token, selectedBlueprintId]);
 
   //set up a timer
   useEffect(() => {
@@ -120,7 +144,7 @@ function FocusSession({ onSessionCompleted }: FocusSessionProps) {
     try {
       const sessionData: CreateFocusSessionData = {
         plannedDurationMinutes: plannedDuration,
-        blueprintId: null,
+        blueprintId: selectedBlueprintId,
         tabId: getTabId(),
       };
 
@@ -204,7 +228,7 @@ function FocusSession({ onSessionCompleted }: FocusSessionProps) {
         {/* Crafting progress */}
         {isRunning && (
           <div className="crafting-info">
-            <span>Focusing...</span>
+            <span>Crafting: {selectedBpName}</span>
 
             <div className="crafting-progress">
               <div
@@ -218,7 +242,11 @@ function FocusSession({ onSessionCompleted }: FocusSessionProps) {
         {/* Blueprint selection */}
         {!isRunning && (
           <div className="focus-setup">
-            <button type="button" className="add-bp-trigger">
+            <button
+              type="button"
+              className="add-bp-trigger"
+              onClick={onOpenBlueprintLibrary}
+            >
               + Select a blueprint to craft
             </button>
           </div>

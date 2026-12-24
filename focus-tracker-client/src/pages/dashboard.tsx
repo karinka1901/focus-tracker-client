@@ -16,12 +16,17 @@ import { useAuth } from "../context/AuthContext";
 import type { UserProgressData } from "../types/UserProgressType";
 import { GetUserProgressAsync } from "../services/userProgressService";
 import UserProgress from "../components/progress/UserProgress";
+import BlueprintLibrary from "../components/blueprints/BlueprintLibrary";
 
 function Dashboard() {
   const { token, logout } = useAuth();
 
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedBlueprint, setSelectedBlueprint] = useState<number | null>(
+    null,
+  );
+  const [isBlueprintLibraryOpen, setIsBlueprintLibraryOpen] = useState(false);
 
   // Fetch tasks from backend
   useEffect(() => {
@@ -176,7 +181,45 @@ function Dashboard() {
             </div>
           </div>
 
-          <FocusSession onSessionCompleted={refreshUserProgress} />
+          <FocusSession
+            onSessionCompleted={refreshUserProgress}
+            selectedBlueprintId={selectedBlueprint}
+            onOpenBlueprintLibrary={() => setIsBlueprintLibraryOpen(true)}
+          />
+          {isBlueprintLibraryOpen && (
+            <div
+              className="blueprint-modal-overlay"
+              onClick={() => setIsBlueprintLibraryOpen(false)}
+            >
+              <div
+                className="blueprint-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="blueprint-modal-title"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  className="close-blueprint-modal"
+                  onClick={() => setIsBlueprintLibraryOpen(false)}
+                  aria-label="Close blueprint library"
+                >
+                  ×
+                </button>
+
+                <h2 id="blueprint-modal-title">Your Blueprint Collection</h2>
+                <p>Choose something for your companion to craft.</p>
+
+                <BlueprintLibrary
+                  selectedBlueprintId={selectedBlueprint}
+                  onSelectBlueprint={(blueprintId) => {
+                    setSelectedBlueprint(blueprintId);
+                    setIsBlueprintLibraryOpen(false);
+                  }}
+                />
+              </div>
+            </div>
+          )}
 
           <div className="tasks-section">
             <div className="tasks-header">

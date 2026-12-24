@@ -59,7 +59,7 @@ export const GetUserBlueprintAsync = async (
   blueprintId: number,
 ): Promise<UserBlueprintData> => {
   const response = await fetch(
-    `${API_BASE_URL}/api/blueprint/${blueprintId}/owned`,
+    `${API_BASE_URL}/api/blueprint/owned/${blueprintId}`,
     {
       method: "GET",
       headers: {

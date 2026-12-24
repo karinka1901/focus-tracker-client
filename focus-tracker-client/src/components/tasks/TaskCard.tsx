@@ -1,9 +1,7 @@
 import { useState } from "react";
-import type { Task } from "../../types/Task";
-import type { TaskStatus } from "../../types/TaskStatus";
+import type { Task, TaskStatus, UpdateTaskData } from "../../types/Task";
 import "./TaskCard.css";
 import { useSortable } from "@dnd-kit/react/sortable";
-import type { UpdateTaskData } from "../../types/UpdateTaskData";
 
 type TaskCardProps = {
   task: Task;
