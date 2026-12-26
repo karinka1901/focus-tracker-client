@@ -1,6 +1,7 @@
 import { login as loginUser } from "../services/authService.ts";
 import { useAuth } from "../context/AuthContext";
 import { useState, type SubmitEvent } from "react";
+import { jwtDecode } from "jwt-decode";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -17,6 +18,8 @@ function Login() {
     try {
       const token = await loginUser({ email, password });
       login(token);
+      const decoded = jwtDecode(token);
+      console.log(decoded);
     } catch (error) {
       setError("Invalid email or password.");
       console.error("Login failed:", error);

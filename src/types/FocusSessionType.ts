@@ -6,6 +6,7 @@ export type FocusSessionData = {
   actualDuration: string | null;
   status: SessionStatus;
   earnedMinutes: number | null;
+  blueprintId: number | null;
 };
 
 export type CreateFocusSessionData = {

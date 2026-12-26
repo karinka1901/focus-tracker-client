@@ -1,4 +1,4 @@
-import TaskCard from "../tasks/TaskCard";
+import TaskCard from "./TaskCard";
 import type { Task, TaskStatus, UpdateTaskData } from "../../types/Task";
 import "./TaskColumn.css";
 import { useDroppable } from "@dnd-kit/react";

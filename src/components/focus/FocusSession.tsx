@@ -17,6 +17,7 @@ import { GetUserBlueprintAsync } from "../../services/blueprintService";
 interface FocusSessionProps {
   onSessionCompleted: () => Promise<void>;
   selectedBlueprintId: number | null;
+  onRestoreBlueprint: (blueprintId: number | null) => void;
   onOpenBlueprintLibrary: () => void;
 }
 
@@ -36,6 +37,7 @@ const formatTime = (seconds: number) => {
 function FocusSession({
   onSessionCompleted,
   selectedBlueprintId,
+  onRestoreBlueprint,
   onOpenBlueprintLibrary,
 }: FocusSessionProps) {
   const { token } = useAuth();
@@ -52,11 +54,18 @@ function FocusSession({
   //fetch user blueprint nad set its name
   useEffect(() => {
     if (!token || selectedBlueprintId == null) return;
+    setSelectedBpname("");
 
     const fetchUserBp = async () => {
       try {
         const userBp = await GetUserBlueprintAsync(token, selectedBlueprintId);
         setSelectedBpname(userBp.name);
+        console.log(
+          "blueprint selected: ",
+          userBp.name,
+          " id: ",
+          selectedBlueprintId,
+        );
       } catch (error) {
         (console.error("couldnt fetch user bp"), error);
       }
@@ -116,8 +125,10 @@ function FocusSession({
           token,
           getTabId(),
         );
-        console.log("Current tab ID:", getTabId());
+        // console.log("Current tab ID:", getTabId());
         if (!existingSession) return;
+
+        onRestoreBlueprint(existingSession.blueprintId);
 
         const startedAt = new Date(existingSession.startedAt).getTime();
         const elapsedSeconds = Math.floor((Date.now() - startedAt) / 1000);
@@ -138,6 +149,7 @@ function FocusSession({
     getExistingSession();
   }, [token]);
 
+  //START SESSION
   const handleStartSession = async (plannedDuration: number) => {
     if (!token) return;
 
@@ -152,11 +164,13 @@ function FocusSession({
       setSession(session);
       setRemainingSeconds(selectedDuration * 60);
       setIsRunning(true);
+      //set blue
     } catch (error) {
       console.error("Couldnt create session", error);
     }
   };
 
+  // ABANDON SESSION
   const handleAbandonSession = async () => {
     if (!token) return;
 
@@ -165,11 +179,24 @@ function FocusSession({
       setSession(session);
       setIsRunning(false);
       setRemainingSeconds(selectedDuration * 60);
+      setSelectedBpname("");
+      onRestoreBlueprint(null);
+      console.log(
+        "%c Blueprint name:",
+        "color: pink; font-weight: bold;",
+        selectedBpName,
+      );
+      console.log(
+        "%c blueprint id",
+        "color: pink; font-weight: bold;",
+        selectedBlueprintId,
+      );
     } catch (error) {
       console.error("Couldnt end the session", error);
     }
   };
 
+  //PROGRESS BAR
   const progressPercent = activeSession
     ? Math.min(
         100,
@@ -228,7 +255,11 @@ function FocusSession({
         {/* Crafting progress */}
         {isRunning && (
           <div className="crafting-info">
-            <span>Crafting: {selectedBpName}</span>
+            <span>
+              {selectedBlueprintId != null
+                ? `Working hard`
+                : `Carfting: ${selectedBpName}`}
+            </span>
 
             <div className="crafting-progress">
               <div
@@ -247,7 +278,10 @@ function FocusSession({
               className="add-bp-trigger"
               onClick={onOpenBlueprintLibrary}
             >
-              + Select a blueprint to craft
+              {" "}
+              {selectedBlueprintId
+                ? `Selected to craft: ${selectedBpName}`
+                : "+ Select a blueprint to craft"}
             </button>
           </div>
         )}

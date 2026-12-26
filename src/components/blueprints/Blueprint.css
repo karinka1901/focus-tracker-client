@@ -1,51 +1,113 @@
 .blueprint-card {
-  background: #fffaf2;
-  border: 2px solid #e3d5c3;
-  border-radius: 14px;
-  padding: 18px;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
+
+  width: 100%;
+  min-height: 400px;
+  padding: 28px 20px 22px;
+  box-sizing: border-box;
+
+  background: #f8f0e5;
+  border-radius: 16px;
+  color: var(--text-dark);
   text-align: center;
-  gap: 10px;
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease;
 }
 
-.blueprint-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--button);
+/* Blueprint name */
+.blueprint-card h3 {
+  margin: 12px 0 24px;
+  font-size: 1.2rem;
 }
 
-.blueprint-card img {
-  width: 110px;
+/* Furniture image */
+.blueprint-card > img {
+  width: 150px;
   height: 110px;
   object-fit: contain;
-  image-rendering: pixelated;
+  margin-bottom: 20px;
 }
 
-.blueprint-card h3 {
+/* Description */
+.blueprint-description {
+  min-height: 52px;
+  margin: 0 0 18px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Price and acorn */
+.blueprint-price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  margin: 0 0 20px;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.blueprint-price img {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  object-fit: contain;
   margin: 0;
-  font-size: 17px;
 }
 
-.blueprint-card p {
-  margin: 0;
-}
+/* Buy / Purchase button */
+.blueprint-card > button {
+  width: 125px;
+  min-height: 44px;
+  margin-top: auto;
 
-.blueprint-card button {
-  width: 100%;
-  padding: 9px 12px;
   border: none;
-  border-radius: 8px;
+  border-radius: 9px;
   background: var(--button);
   color: white;
-  cursor: pointer;
   font-weight: 600;
+  cursor: pointer;
 }
 
-.blueprint-card button:disabled {
-  opacity: 0.45;
+.blueprint-card > button:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Admin edit and delete buttons */
+.blueprint-admin-actions {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.blueprint-admin-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 22px;
+  height: 22px;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.blueprint-admin-actions img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  margin: 0;
+}
+
+.blueprint-admin-actions button:hover {
+  opacity: 0.6;
 }

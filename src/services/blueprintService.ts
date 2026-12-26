@@ -134,3 +134,41 @@ export const DeleteBlueprintAsync = async (
     throw new Error(`Failed to delete blueprint`);
   }
 };
+
+//PATCH BLUEPRINT (ADMIN ONLY)
+export const PatchBlueprintAsync = async (
+  token: string,
+  blueprintId: number,
+  blueprintData: BlueprintData,
+): Promise<void> => {
+  const patchOps = [
+    {
+      op: "replace",
+      path: "/name",
+      value: blueprintData.name,
+    },
+    {
+      op: "replace",
+      path: "/description",
+      value: blueprintData.description,
+    },
+    {
+      op: "replace",
+      path: "/priceInMinutes",
+      value: blueprintData.priceInMinutes,
+    },
+  ];
+
+  const response = await fetch(`${API_BASE_URL}/api/blueprint/${blueprintId}`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json-patch+json",
+    },
+    body: JSON.stringify(patchOps),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to update blueprint");
+  }
+};

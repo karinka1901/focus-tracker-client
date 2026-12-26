@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Task, TaskStatus, UpdateTaskData } from "../types/Task";
-import TaskBoard from "../components/board/TaskBoard";
+import TaskBoard from "../components/tasks/TaskBoard";
 import AddTask from "../components/tasks/AddTask";
 import FocusSession from "../components/focus/FocusSession";
 
@@ -19,7 +19,7 @@ import UserProgress from "../components/progress/UserProgress";
 import BlueprintLibrary from "../components/blueprints/BlueprintLibrary";
 
 function Dashboard() {
-  const { token, logout } = useAuth();
+  const { token, logout, isAdmin } = useAuth();
 
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -162,7 +162,10 @@ function Dashboard() {
       <main className="dashboard">
         {/* Left side */}
         <section className="dashboard-left">
-          <h1 className="app-title">Focus Burrow</h1>
+          <h1 className="app-title">
+            {" "}
+            Focus Burrow {isAdmin ? ": Admin" : ""}
+          </h1>
 
           <div className="virtual-room">Virtual room</div>
         </section>
@@ -185,6 +188,7 @@ function Dashboard() {
             onSessionCompleted={refreshUserProgress}
             selectedBlueprintId={selectedBlueprint}
             onOpenBlueprintLibrary={() => setIsBlueprintLibraryOpen(true)}
+            onRestoreBlueprint={setSelectedBlueprint}
           />
           {isBlueprintLibraryOpen && (
             <div
@@ -216,6 +220,7 @@ function Dashboard() {
                     setSelectedBlueprint(blueprintId);
                     setIsBlueprintLibraryOpen(false);
                   }}
+                  focusMinutes={userProgress.focusMinutes}
                 />
               </div>
             </div>
